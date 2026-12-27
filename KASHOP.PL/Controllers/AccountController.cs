@@ -19,26 +19,20 @@ namespace KASHOP.PL.Controllers
         public async Task<IActionResult> Register(RegisterRequest request)
         {
             var result = await _authunticationService.RegisterAsync(request);
-            return Ok(result);
+            return result.Success? Ok(result):BadRequest(result);
         }
         [HttpPost("Login")]
         public async Task<IActionResult> Login (LoginRequest request)
         {
             var result = await _authunticationService.LoginAsync(request);
-            return Ok(result);
+            return result.Success ? Ok(result) : BadRequest(result);
         }
         [HttpGet("ConfirmEmail")]
         public async Task<IActionResult> ConfirmEmail([FromQuery]ConfirmationRequest request)
         {
             var result = await _authunticationService.ConfirmEmail(request);
-            if (result)
-            {
-                return Ok(new { Message = "Email confirmed successfully." });
-            }
-            else
-            {
-                return BadRequest(new { Message = "Email confirmation failed." });
-            }
+            return result.Success ? Ok(result) : BadRequest(result);
+
         }
     }
 }

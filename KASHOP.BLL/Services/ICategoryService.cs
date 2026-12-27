@@ -1,4 +1,5 @@
-﻿using KASHOP.DAL.Dto;
+﻿using KASHOP.DAL;
+using KASHOP.DAL.Dto;
 using KASHOP.DAL.Models;
 using System;
 using System.Collections.Generic;
@@ -11,9 +12,9 @@ namespace KASHOP.BLL.Services
 {
     public interface ICategoryService
     {
-        Task <List<CategoryResponse>> GetAllCategories( );
-        Task <CategoryResponse> CreateCategory(CategoryRequest categoryRequest);
-        Task<CategoryResponse> GetCategory (Expression<Func<Category, bool>> filtter);
-        Task<bool> DeleteCategory(int Id);
+        Task <Result <List<CategoryResponse>>> GetAllCategories( );
+        Task <Result<CategoryResponse>> CreateCategory(CategoryRequest categoryRequest, string userId);
+        Task <Result<CategoryResponse>> GetCategory (Expression<Func<Category, bool>> filtter);
+        Task<Result<bool>> DeleteCategory(int Id);
     }
 }
