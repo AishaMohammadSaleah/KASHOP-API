@@ -1,4 +1,5 @@
-﻿using KASHOP.DAL.Dto;
+﻿using KASHOP.DAL;
+using KASHOP.DAL.Dto;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,8 +10,8 @@ namespace KASHOP.BLL.Services
 {
     public interface IAuthunticationService
     {
-        Task<RegisterResponse> RegisterAsync (RegisterRequest request);
-        Task<LoginResponse> LoginAsync(LoginRequest request);
-        Task<bool> ConfirmEmail(ConfirmationRequest request);
+        Task<Result<bool>> RegisterAsync (RegisterRequest request);
+        Task<Result<LoginResponse>> LoginAsync(LoginRequest request);
+        Task<Result<bool>> ConfirmEmail(ConfirmationRequest request);
     }
 }

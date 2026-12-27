@@ -14,23 +14,14 @@ namespace KASHOP.BLL.Common
     {
         private readonly IConfiguration _configuration;
 
-        EmailSender(IConfiguration configuration)
+       public EmailSender(IConfiguration configuration)
         {
             _configuration = configuration;
         }
         public Task SendEmailAsync(string email, string subject, string message)
         {
-            var fromEmail = _configuration["EmailSettings:Email"];
-            if (string.IsNullOrWhiteSpace(fromEmail))
-                throw new InvalidOperationException("Sender email address is not configured.");
-            var host = _configuration["EmailSettings:Host"];
-            var portString = _configuration["EmailSettings:Port"];
-            if (string.IsNullOrWhiteSpace(host))
-                throw new InvalidOperationException("SMTP host is not configured.");
-            if (string.IsNullOrWhiteSpace(portString))
-                throw new InvalidOperationException("SMTP port is not configured.");
 
-            var client = new SmtpClient(host, int.Parse(portString))
+            var client = new SmtpClient(_configuration["EmailSettings:Host"],int.Parse(_configuration["EmailSettings:Port"]))
             {
                 
                 EnableSsl = true,
@@ -38,7 +29,7 @@ namespace KASHOP.BLL.Common
                 Credentials = new NetworkCredential(_configuration["EmailSettings:Email"],  _configuration["EmailSettings:Password"])
             };
             return client.SendMailAsync(
-          new MailMessage(from: fromEmail,
+          new MailMessage(from: _configuration["EmailSettings:Email"],
 
                           to: email,
                           subject,

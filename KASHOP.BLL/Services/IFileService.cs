@@ -1,4 +1,6 @@
-﻿using System;
+﻿using KASHOP.DAL;
+using Microsoft.AspNetCore.Http;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -8,6 +10,6 @@ namespace KASHOP.BLL.Services
 {
     public interface IFileService
     {
-        Task<string?> UploadAsync();
+        Task<Result<string>> UploadAsync(IFormFile file);
     }
 }

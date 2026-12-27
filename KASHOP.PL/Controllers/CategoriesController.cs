@@ -1,4 +1,5 @@
 ﻿using KASHOP.BLL.Services;
+using KASHOP.DAL;
 using KASHOP.DAL.Data;
 using KASHOP.DAL.Dto;
 using KASHOP.DAL.Models;
@@ -7,6 +8,7 @@ using KASHOP.PL.Resources;
 using Mapster;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
@@ -33,36 +35,34 @@ namespace KASHOP.PL.Controllers
         public async Task<IActionResult> Index( )
         {
          
-            var categories = await _categoryService.GetAllCategories( );
-
-            return Ok(new {
-                _localizer["sucses"].Value,
-                categories
-            });
+            var result  = await _categoryService.GetAllCategories( );
+            return result.Success ? Ok( result ) : BadRequest(result);
         }
         [HttpPost("")]
-        public async Task<IActionResult> Create( CategoryRequest request ) {
+        public async Task<IActionResult> Create(CategoryRequest request)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized();
+            }
 
-           var userId= User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var response =await _categoryService.CreateCategory(request);
-            return Ok();
+            
+            var result = await _categoryService.CreateCategory(request, userId);
 
+            return result.Success ? Ok(result) : BadRequest(result);
         }
         [HttpGet("{id}")]
         public async   Task<IActionResult> GetById(int id)
         {
-            var category = await _categoryService.GetCategory(c => c.Id == id);
-            return Ok(category);
+            var result = await _categoryService.GetCategory(c => c.Id == id);
+            return result.Success ? Ok(result) : NotFound(result);
         }
         [HttpDelete("{id}")]        
         public async Task<IActionResult> Delete(int id)
         {
-            var deleted = await _categoryService.DeleteCategory(id);
-            if (!deleted)
-            {
-                return NotFound();
-            }
-            return Ok();
+            var result = await _categoryService.DeleteCategory(id);
+            return result.Success ? Ok(result) : NotFound(result);
         }
     }
 }
